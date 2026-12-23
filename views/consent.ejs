@@ -4,7 +4,8 @@
   <p><strong><%= clientName %></strong> wants to access <strong><%= user.email %></strong>.</p>
   <p>After approval you'll be sent to <strong><%= redirectHost %></strong>.</p>
   <p>Current permission level: <strong><%= level %></strong>. You can change it any time in <a href="/settings">settings</a>, and revoke this app there too.</p>
-  <form method="post" action="/consent">
+  <%# A second click while the redirect is loading would resubmit the already-used request and show "Request expired". %>
+  <form method="post" action="/consent" onsubmit="if (this.dataset.sent) return false; this.dataset.sent = '1';">
     <input type="hidden" name="_csrf" value="<%= csrf %>">
     <input type="hidden" name="req" value="<%= reqId %>">
     <button type="submit" name="decision" value="approve">Approve</button>
