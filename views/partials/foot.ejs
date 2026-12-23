@@ -1,1 +1,18 @@
-</main></body></html>
+</main>
+<script>
+  // Every form here posts something the server uses once: the consent request, the session, its CSRF token.
+  // A second submit while the first response is loading would arrive as an already-used request, and its
+  // error page ("Request expired", "Form expired") would replace the real result. So each form submits once.
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (e.defaultPrevented) return; // e.g. a cancelled confirm() in the form's own onsubmit
+    if (form.dataset.sent) { e.preventDefault(); return; }
+    form.dataset.sent = '1';
+  });
+  // A page restored from the back/forward cache gets its forms back.
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    document.querySelectorAll('form[data-sent]').forEach(function (form) { delete form.dataset.sent; });
+  });
+</script>
+</body></html>

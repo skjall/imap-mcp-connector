@@ -56,8 +56,8 @@ describe('OAuth flow', () => {
     expect(consent.text).toContain('alice@x.org');
     expect(consent.text).toContain('Read and draft');
     expect(consent.text).toContain('localhost:9999');
-    // The form submits only once, so a double click cannot resubmit the consumed request.
-    expect(consent.text).toMatch(/<form method="post" action="\/consent" onsubmit="if \(this\.dataset\.sent\) return false;/);
+    // Forms submit only once, so a double click cannot resubmit the consumed request.
+    expect(consent.text).toContain('if (form.dataset.sent) { e.preventDefault(); return; }');
 
     const approved = await agent.post('/consent').type('form').send({
       _csrf: csrfFrom(consent.text), req: new URL(consentUrl, 'http://x').searchParams.get('req'), decision: 'approve',
